@@ -1,0 +1,13 @@
+# Dubeer ul Hassan
+
+> MERN stack and React.js developer from Pakistan who also builds AI automations with n8n and Ollama.
+
+## Facts
+- Education: BS Computer Science, SZABIST Islamabad, 2025
+- Experience: MERN Stack Developer, Diligent Technologies, February to April 2025
+- Skills: React.js, Next.js, Node.js, Express.js, MongoDB, REST APIs, Tailwind CSS, n8n, Ollama
+
+## Links
+- Website: https://my-portfolio-chi-ten-57.vercel.app
+- GitHub: https://github.com/dubeer001
+- LinkedIn: https://www.linkedin.com/in/dubeer-ul-hassan-55887a226/

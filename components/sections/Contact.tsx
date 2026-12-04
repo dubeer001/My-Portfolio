@@ -1,14 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Mail, Phone, MapPin, Send, Loader2, CheckCircle } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+import NeuralField from "@/components/motion/NeuralField"
+import { Send, Loader2, CheckCircle } from "lucide-react"
+
+const contactInfo = [
+  ["Email", "dubeer009@gmail.com", "mailto:dubeer009@gmail.com"],
+  ["Phone", "0311-1585261", "tel:03111585261"],
+  ["Location", "Satellite Town, Rawalpindi, Pakistan", "https://maps.google.com/?q=Satellite+Town,+Rawalpindi,+Pakistan"],
+  ["GitHub", "github.com/dubeer001", "https://github.com/dubeer001"],
+  ["LinkedIn", "Dubeer ul Hassan", "https://www.linkedin.com/in/dubeer-ul-hassan-55887a226/"],
+]
+
+const field = "w-full rounded-xl border border-input bg-background px-4 py-3 text-base outline-none transition-colors focus:border-primary"
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -19,7 +23,7 @@ export default function Contact() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
-  const { toast } = useToast()
+  const [error, setError] = useState("")
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -29,6 +33,7 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setIsSubmitting(true)
+    setError("")
 
     try {
       // Messages are delivered to my email through Web3Forms
@@ -45,11 +50,6 @@ export default function Contact() {
       if (!response.ok || !result.success) throw new Error("Failed to submit form")
 
       setIsSubmitted(true)
-      toast({
-        title: "Message sent!",
-        description: "Thank you for your message. I'll get back to you soon.",
-      })
-
       // Reset form after successful submission
       setFormData({
         name: "",
@@ -63,224 +63,56 @@ export default function Contact() {
         setIsSubmitted(false)
       }, 3000)
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to send message. Please try again.",
-        variant: "destructive",
-      })
+      setError("Failed to send message. Please try again or email me directly.")
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  const contactInfo = [
-    {
-      icon: <Mail className="h-6 w-6" />,
-      title: "Email",
-      value: "hdubeer@gmail.com",
-      link: "mailto:hdubeer@gmail.com",
-    },
-    {
-      icon: <Phone className="h-6 w-6" />,
-      title: "Phone",
-      value: "0311-1585261",
-      link: "tel:03111585261",
-    },
-    {
-      icon: <MapPin className="h-6 w-6" />,
-      title: "Location",
-      value: "Satellite Town, Rawalpindi, Pakistan",
-      link: "https://maps.google.com/?q=Satellite+Town,+Rawalpindi,+Pakistan",
-    },
-  ]
-
   return (
-    <section id="contact" className="py-20 bg-muted/30">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <Badge variant="outline" className="mb-2">
-            Contact
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Get In Touch</h2>
-          <div className="w-24 h-1 bg-primary mx-auto"></div>
-        </motion.div>
+    <section id="contact" className="relative overflow-hidden border-t py-24">
+      <div className="glow pointer-events-none absolute -bottom-72 -left-40 h-[42rem] w-[42rem]" aria-hidden />
+      <NeuralField points={80} className="absolute -right-24 -top-16 h-[30rem] w-[30rem] opacity-50 sm:h-[38rem] sm:w-[38rem]" />
+      <div className="wrap relative">
+        <p data-reveal className="label mb-4">06 / Contact</p>
+        <h2 data-reveal className="text-[clamp(2.8rem,9vw,6rem)] font-semibold leading-[0.95] tracking-tighter">
+          Let&apos;s build <span className="text-primary">something.</span>
+        </h2>
+        <div className="mt-14 grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
+          <ul data-reveal className="border-t">
+            {contactInfo.map(([title, value, link]) => (
+              <li key={title}>
+                <a href={link} {...(link.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group block border-b py-4">
+                  <span className="label">{title}</span>
+                  <span className="mt-1 block break-words text-lg transition-colors group-hover:text-primary">{value}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-1"
-          >
-            <Card className="h-full">
-              <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
-
-                <div className="space-y-6">
-                  {contactInfo.map((item, index) => (
-                    <a
-                      key={index}
-                      href={item.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-start gap-4 group"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                        {item.icon}
-                      </div>
-                      <div>
-                        <h4 className="font-medium">{item.title}</h4>
-                        <p className="text-muted-foreground group-hover:text-primary transition-colors duration-300">
-                          {item.value}
-                        </p>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-
-                <div className="mt-8">
-                  <h4 className="font-medium mb-4">Follow Me</h4>
-                  <div className="flex gap-4">
-                    <a
-                      href="https://github.com/dubeer001"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-white transition-colors duration-300"
-                      aria-label="GitHub"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                      </svg>
-                    </a>
-                    <a
-                      href="https://www.linkedin.com/in/dubeer-ul-hassan-55887a226/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-white transition-colors duration-300"
-                      aria-label="LinkedIn"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                      </svg>
-                    </a>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="lg:col-span-2"
-          >
-            <Card>
-              <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-6">Send Me a Message</h3>
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label htmlFor="name" className="block text-sm font-medium mb-2">
-                        Your Name
-                      </label>
-                      <Input
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="Your full name"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-medium mb-2">
-                        Your Email
-                      </label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="you@example.com"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="subject" className="block text-sm font-medium mb-2">
-                      Subject
-                    </label>
-                    <Input
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      placeholder="Project Inquiry"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-medium mb-2">
-                      Message
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Hello, I'm interested in working with you on a project..."
-                      rows={6}
-                      required
-                    />
-                  </div>
-
-                  <Button type="submit" className="w-full md:w-auto" disabled={isSubmitting || isSubmitted}>
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Sending...
-                      </>
-                    ) : isSubmitted ? (
-                      <>
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Sent Successfully
-                      </>
-                    ) : (
-                      <>
-                        <Send className="mr-2 h-4 w-4" />
-                        Send Message
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </motion.div>
+          <form data-reveal onSubmit={handleSubmit} className="space-y-5 rounded-3xl border bg-card p-6 sm:p-8">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-medium">Your name
+                <input className={`${field} mt-2`} name="name" value={formData.name} onChange={handleChange} placeholder="Your full name" required />
+              </label>
+              <label className="block text-sm font-medium">Your email
+                <input className={`${field} mt-2`} type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required />
+              </label>
+            </div>
+            <label className="block text-sm font-medium">Subject
+              <input className={`${field} mt-2`} name="subject" value={formData.subject} onChange={handleChange} placeholder="Project inquiry" required />
+            </label>
+            <label className="block text-sm font-medium">Message
+              <textarea className={`${field} mt-2`} name="message" rows={6} value={formData.message} onChange={handleChange} placeholder="Tell me about your project..." required />
+            </label>
+            <button type="submit" className="btn-solid w-full disabled:opacity-60 sm:w-auto" disabled={isSubmitting || isSubmitted}>
+              {isSubmitting ? (<><Loader2 className="h-4 w-4 animate-spin" /> Sending...</>)
+                : isSubmitted ? (<><CheckCircle className="h-4 w-4" /> Sent successfully</>)
+                : (<><Send className="h-4 w-4" /> Send message</>)}
+            </button>
+            <p role="status" className="text-sm text-destructive">{error}</p>
+          </form>
         </div>
       </div>
     </section>

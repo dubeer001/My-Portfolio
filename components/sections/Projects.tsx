@@ -1,13 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { motion } from "framer-motion"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ExternalLink, Github, Loader2 } from "lucide-react"
-import Link from "next/link"
+import { useEffect, useState } from "react"
+import Image from "next/image"
+import { ArrowUpRight, Github } from "lucide-react"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 const projectsData = [
   {
@@ -26,7 +22,8 @@ const projectsData = [
     title: "Medical Billing Management Tool",
     description:
       "A full-stack billing app for clinics with role-based login, claims management, insurance tracking, invoices, document upload and a reports dashboard.",
-    image: "/images/medical-billing.svg",
+    image: "/images/concept-billing.jpg",
+    concept: true,
     category: "fullstack",
     technologies: ["React.js", "Node.js", "Express.js", "MongoDB"],
     githubUrl: "https://github.com/dubeer001/medical-billing-",
@@ -39,7 +36,7 @@ const projectsData = [
       "This website: a responsive portfolio with smooth animations and a dark mode, built to present my skills and projects.",
     image: "/images/portfolio.jpg",
     category: "frontend",
-    technologies: ["Next.js", "React.js", "Tailwind CSS", "Framer Motion"],
+    technologies: ["Next.js", "React.js", "Tailwind CSS", "GSAP"],
     githubUrl: "https://github.com/dubeer001/My-Portfolio",
     liveUrl: "https://my-portfolio-chi-ten-57.vercel.app",
   },
@@ -48,7 +45,8 @@ const projectsData = [
     title: "NewsMonkey News App",
     description:
       "A React news app that loads the latest headlines by category from NewsAPI, with infinite scrolling and a top loading bar.",
-    image: "/images/newsmonkey.svg",
+    image: "/images/concept-news.jpg",
+    concept: true,
     category: "frontend",
     technologies: ["React.js", "React Router", "NewsAPI", "Infinite Scroll"],
     githubUrl: "https://github.com/dubeer001/newsMonkey",
@@ -59,7 +57,8 @@ const projectsData = [
     title: "AI Email Support Agent",
     description:
       "An n8n workflow that reads new Gmail messages, sorts them with a local AI model, drafts accurate replies and sends them in the same thread.",
-    image: "/images/email-agent.svg",
+    image: "/images/concept-email.jpg",
+    concept: true,
     category: "automation",
     technologies: ["n8n", "Ollama", "Gmail API"],
     githubUrl: "",
@@ -70,7 +69,8 @@ const projectsData = [
     title: "AI Inventory Manager",
     description:
       "Update stock with a chat or voice command like \"Update Brown Rice to 30 kg\". Ollama understands it, n8n handles the logic and Airtable saves it.",
-    image: "/images/inventory.svg",
+    image: "/images/concept-inventory.jpg",
+    concept: true,
     category: "automation",
     technologies: ["n8n", "Ollama", "Airtable"],
     githubUrl: "",
@@ -78,162 +78,67 @@ const projectsData = [
   },
 ]
 
-export default function Projects() {
-  const projects = projectsData
-  const loading = false
-  const [activeTab, setActiveTab] = useState("all")
+const filters = [
+  ["all", "All"],
+  ["frontend", "Frontend"],
+  ["fullstack", "Full Stack"],
+  ["automation", "AI Automation"],
+]
 
-  const filteredProjects = activeTab === "all" ? projects : projects.filter((project) => project.category === activeTab)
+export default function Projects() {
+  const [active, setActive] = useState("all")
+  const shown = projectsData.filter((p) => active === "all" || p.category === active)
+
+  useEffect(() => {
+    ScrollTrigger.refresh()
+  }, [active])
 
   return (
-    <section id="projects" className="py-20">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <Badge variant="outline" className="mb-2">
-            Projects
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">My Recent Work</h2>
-          <div className="w-24 h-1 bg-primary mx-auto"></div>
-        </motion.div>
+    <section id="projects" className="border-t py-24">
+      <div className="wrap">
+        <p data-reveal className="label mb-4">04 / Projects</p>
+        <h2 data-reveal className="display">Selected work</h2>
+        <div data-reveal className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+          {filters.map(([key, label]) => (
+            <button key={key} onClick={() => setActive(key)} aria-pressed={active === key}
+              className={`rounded-full border px-4 py-2 text-sm transition-colors ${active === key ? "border-transparent bg-grad text-primary-foreground" : "hover:border-primary"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
 
-        <Tabs defaultValue="all" className="mb-12">
-          <div className="flex justify-center">
-            <TabsList>
-              <TabsTrigger value="all" onClick={() => setActiveTab("all")}>
-                All
-              </TabsTrigger>
-              <TabsTrigger value="frontend" onClick={() => setActiveTab("frontend")}>
-                Frontend
-              </TabsTrigger>
-              <TabsTrigger value="fullstack" onClick={() => setActiveTab("fullstack")}>
-                Full Stack
-              </TabsTrigger>
-              <TabsTrigger value="automation" onClick={() => setActiveTab("automation")}>
-                AI Automation
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value="all" className="mt-8">
-            {loading ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="mt-14 space-y-20">
+          {shown.map((p, i) => (
+            <article key={p.id} className="group grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
+              <div data-wipe className={`overflow-hidden rounded-3xl border bg-card lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
+                <div className="flex gap-1.5 border-b px-4 py-3" aria-hidden>
+                  {[0, 1, 2].map((d) => <span key={d} className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />)}
+                </div>
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  {p.concept && <span className="absolute bottom-2 right-2 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[10px] sm:bottom-3 sm:right-3 sm:px-3 sm:py-1 sm:text-xs text-slate-700 shadow">Concept preview · sample data</span>}
+                  <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105">
+                    <Image src={p.image} alt={p.concept ? `Concept illustration of ${p.title} with sample data` : `Screenshot of ${p.title}`} fill className="object-cover object-top" sizes="(max-width: 1024px) 100vw, 58vw" />
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredProjects.map((project, index) => (
-                  <ProjectCard key={project.id} project={project} index={index} />
-                ))}
+              <div className="lg:col-span-5">
+                <p className="label">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 text-3xl font-semibold tracking-tight">{p.title}</h3>
+                <p className="mt-4 text-muted-foreground">{p.description}</p>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {p.technologies.map((t) => <li key={t} className="pill">{t}</li>)}
+                </ul>
+                {(p.githubUrl || p.liveUrl) && (
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {p.liveUrl && <a className="btn-solid" href={p.liveUrl} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={16} /></a>}
+                    {p.githubUrl && <a className="btn-line" href={p.githubUrl} target="_blank" rel="noopener noreferrer"><Github size={16} /> Code</a>}
+                  </div>
+                )}
               </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="frontend" className="mt-8">
-            {loading ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredProjects.map((project, index) => (
-                  <ProjectCard key={project.id} project={project} index={index} />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="automation" className="mt-8">
-            {loading ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredProjects.map((project, index) => (
-                  <ProjectCard key={project.id} project={project} index={index} />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="fullstack" className="mt-8">
-            {loading ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredProjects.map((project, index) => (
-                  <ProjectCard key={project.id} project={project} index={index} />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
-  )
-}
-
-function ProjectCard({ project, index }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-    >
-      <Card className="overflow-hidden h-full flex flex-col">
-        <div className="relative overflow-hidden h-48">
-          <img
-            src={project.image || "/placeholder.svg"}
-            alt={project.title}
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-          />
-        </div>
-        <CardContent className="p-6 flex-grow">
-          <h3 className="text-xl font-bold mb-2">{project.title}</h3>
-          <p className="text-muted-foreground mb-4">{project.description}</p>
-          <div className="flex flex-wrap gap-2 mb-4">
-            {project.technologies.map((tech, i) => (
-              <Badge key={i} variant="secondary">
-                {tech}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-        {(project.githubUrl || project.liveUrl) && (
-          <CardFooter className="p-6 pt-0 flex gap-4">
-            {project.githubUrl && (
-              <Button variant="outline" size="sm" asChild>
-                <Link
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <Github size={16} />
-                  Code
-                </Link>
-              </Button>
-            )}
-            {project.liveUrl && (
-              <Button size="sm" asChild>
-                <Link href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                  <ExternalLink size={16} />
-                  Live Demo
-                </Link>
-              </Button>
-            )}
-          </CardFooter>
-        )}
-      </Card>
-    </motion.div>
   )
 }

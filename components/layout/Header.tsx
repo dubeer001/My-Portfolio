@@ -1,88 +1,58 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Menu, X } from "lucide-react"
-import { useMobile } from "@/hooks/use-mobile"
+
+const navLinks = [
+  { name: "About", href: "#about" },
+  { name: "Journey", href: "#education" },
+  { name: "Skills", href: "#skills" },
+  { name: "Projects", href: "#projects" },
+  { name: "Services", href: "#services" },
+  { name: "Contact", href: "#contact" },
+]
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const isMobile = useMobile()
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10)
-    }
-
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    const onScroll = () => setIsScrolled(window.scrollY > 10)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  const navLinks = [
-    { name: "Home", href: "#home" },
-    { name: "About", href: "#about" },
-    { name: "Education", href: "#education" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Services", href: "#services" },
-    { name: "Contact", href: "#contact" },
-  ]
-
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-background/80 backdrop-blur-md shadow-md" : "bg-transparent"
-      }`}
-    >
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <Link href="/" className="text-2xl font-bold">
-          Portfolio<span className="text-primary">.</span>
-        </Link>
-
-        {isMobile ? (
-          <div className="flex items-center gap-2">
-            <ModeToggle />
-            <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu">
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-6">
-            <nav>
-              <ul className="flex items-center gap-6">
-                {navLinks.map((link) => (
-                  <li key={link.name}>
-                    <Link href={link.href} className="text-muted-foreground hover:text-foreground transition-colors">
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <ModeToggle />
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Menu */}
-      {isMobile && isMenuOpen && (
-        <div className="fixed inset-0 top-16 bg-background z-40 p-4">
-          <nav className="flex flex-col gap-4 pt-4">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-lg py-2 border-b border-border hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.name}
-              </Link>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${isScrolled || isMenuOpen ? "border-b bg-background/85 backdrop-blur-md" : ""}`}>
+      <div data-progress className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-grad" />
+      <div className="wrap flex h-16 items-center justify-between">
+        <a href="#home" className="text-lg font-semibold" style={{ fontFamily: "var(--font-display)" }}>
+          dubeer<span className="text-primary">.</span>
+        </a>
+        <div className="flex items-center gap-2 md:gap-7">
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
+            {navLinks.map((l) => (
+              <a key={l.name} href={l.href} className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                {l.name}
+              </a>
             ))}
           </nav>
+          <ModeToggle />
+          <button className="p-2 md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu" aria-expanded={isMenuOpen}>
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
+      </div>
+      {isMenuOpen && (
+        <nav className="wrap flex flex-col pb-4 md:hidden" aria-label="Mobile">
+          {navLinks.map((l) => (
+            <a key={l.name} href={l.href} onClick={() => setIsMenuOpen(false)} className="border-t py-3 text-lg">
+              {l.name}
+            </a>
+          ))}
+        </nav>
       )}
     </header>
   )

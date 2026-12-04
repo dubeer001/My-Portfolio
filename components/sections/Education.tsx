@@ -1,73 +1,30 @@
-"use client"
-
-import { motion } from "framer-motion"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { GraduationCap, Calendar } from "lucide-react"
+const journey = [
+  { when: "Feb – Apr 2025", title: "MERN Stack Developer", place: "Diligent Technologies, Islamabad", text: "Worked with the MERN stack as a developer." },
+  { when: "2021 – 2025", title: "Bachelor of Science in Computer Science", place: "SZABIST Islamabad",
+    text: "Completed a Bachelor's degree in Computer Science with a focus on web development. Final year project: an AI Video Creation System through Chat Interaction." },
+  { when: "2018 – 2021", title: "High School Diploma", place: "Spring Field College", text: "Completed high school education with a focus on computer science and mathematics." },
+]
 
 export default function Education() {
-  const educationData = [
-    {
-      degree: "Bachelor of Science in Computer Science",
-      institution: "SZABIST Islamabad",
-      duration: "2021 - 2025",
-      description:
-        "Completed a Bachelor's degree in Computer Science with a focus on web development. Final year project: an AI Video Creation System through Chat Interaction.",
-    },
-    {
-      degree: "High School Diploma",
-      institution: "Spring Field College",
-      duration: "2018 - 2021",
-      description: "Completed high school education with a focus on computer science and mathematics.",
-    },
-  ]
-
   return (
-    <section id="education" className="py-20">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <Badge variant="outline" className="mb-2">
-            Education
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">My Academic Journey</h2>
-          <div className="w-24 h-1 bg-primary mx-auto"></div>
-        </motion.div>
-
-        <div className="max-w-3xl mx-auto">
-          <div className="relative border-l-2 border-primary pl-8 ml-4">
-            {educationData.map((item, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="mb-12 relative"
-              >
-                <div className="absolute -left-12 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                  <GraduationCap className="text-white" size={16} />
-                </div>
-                <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                      <Calendar size={16} />
-                      <span>{item.duration}</span>
-                    </div>
-                    <h3 className="text-xl font-bold mb-1">{item.degree}</h3>
-                    <h4 className="text-primary font-medium mb-3">{item.institution}</h4>
-                    <p className="text-muted-foreground">{item.description}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+    <section id="education" className="border-t py-24">
+      <div className="wrap grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
+        <div className="self-start lg:sticky lg:top-28">
+          <p data-reveal className="label mb-4">02 / Journey</p>
+          <h2 data-reveal className="display">Experience &amp; education</h2>
         </div>
+        <ol className="relative space-y-12 pl-8">
+          <span data-line className="absolute bottom-0 left-0 top-2 w-px bg-primary" aria-hidden />
+          {journey.map((j) => (
+            <li key={j.title} data-reveal className="relative">
+              <span className="absolute -left-[37px] top-1 h-2.5 w-2.5 rotate-45 bg-primary" aria-hidden />
+              <p className="label">{j.when}</p>
+              <h3 className="mt-2 text-2xl font-semibold">{j.title}</h3>
+              <p className="mt-1 text-primary">{j.place}</p>
+              <p className="mt-3 text-muted-foreground">{j.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

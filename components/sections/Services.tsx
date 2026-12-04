@@ -1,107 +1,56 @@
-"use client"
-
-import { motion } from "framer-motion"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Globe, Code, Bot, PenTool, Database, Bug, LayoutGrid, RefreshCw } from "lucide-react"
+const services = [
+  {
+    title: "Web Development",
+    description: "Custom websites built with the latest technologies to provide a seamless user experience.",
+  },
+  {
+    title: "Frontend Development",
+    description: "Responsive and interactive user interfaces built with React, Next.js, and modern CSS frameworks.",
+  },
+  {
+    title: "Backend Development",
+    description: "Robust server-side applications with Node.js, Express, and MongoDB for efficient data management.",
+  },
+  {
+    title: "AI Automation",
+    description: "n8n workflows with local AI (Ollama) for email replies, inventory updates and other repetitive tasks.",
+  },
+  {
+    title: "UI/UX Design",
+    description: "User-centered design solutions that enhance usability and create engaging digital experiences.",
+  },
+  {
+    title: "Bug Fixing",
+    description: "Identification and resolution of issues in existing web applications to improve performance.",
+  },
+  {
+    title: "Responsive Design",
+    description: "Websites that look and function perfectly on all devices, from desktops to smartphones.",
+  },
+  {
+    title: "Website Redesign",
+    description: "Modernization of outdated websites with fresh designs and improved functionality.",
+  },
+]
 
 export default function Services() {
-  const services = [
-    {
-      title: "Web Development",
-      description: "Custom websites built with the latest technologies to provide a seamless user experience.",
-      icon: <Globe className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "Frontend Development",
-      description: "Responsive and interactive user interfaces built with React, Next.js, and modern CSS frameworks.",
-      icon: <Code className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "Backend Development",
-      description: "Robust server-side applications with Node.js, Express, and MongoDB for efficient data management.",
-      icon: <Database className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "AI Automation",
-      description: "n8n workflows with local AI (Ollama) for email replies, inventory updates and other repetitive tasks.",
-      icon: <Bot className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "UI/UX Design",
-      description: "User-centered design solutions that enhance usability and create engaging digital experiences.",
-      icon: <PenTool className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "Bug Fixing",
-      description: "Identification and resolution of issues in existing web applications to improve performance.",
-      icon: <Bug className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "Responsive Design",
-      description: "Websites that look and function perfectly on all devices, from desktops to smartphones.",
-      icon: <LayoutGrid className="h-10 w-10" />,
-      available: true,
-    },
-    {
-      title: "Website Redesign",
-      description: "Modernization of outdated websites with fresh designs and improved functionality.",
-      icon: <RefreshCw className="h-10 w-10" />,
-      available: true,
-    },
-  ]
-
   return (
-    <section id="services" className="py-20 bg-muted/30">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <Badge variant="outline" className="mb-2">
-            Services
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">What I Offer</h2>
-          <div className="w-24 h-1 bg-primary mx-auto"></div>
-        </motion.div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-            >
-              <Card className="h-full relative overflow-hidden group">
-                {service.available && (
-                  <div className="absolute top-4 right-4 z-10">
-                    <Badge variant="default" className="bg-green-500 hover:bg-green-600">
-                      Available
-                    </Badge>
-                  </div>
-                )}
-                <CardContent className="p-6 flex flex-col items-center text-center h-full">
-                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                    {service.icon}
-                  </div>
-                  <h3 className="text-xl font-bold mb-3">{service.title}</h3>
-                  <p className="text-muted-foreground">{service.description}</p>
-                </CardContent>
-              </Card>
-            </motion.div>
+    <section id="services" className="border-t py-24">
+      <div className="wrap">
+        <p data-reveal className="label mb-4">05 / Services</p>
+        <h2 data-reveal className="display">What I offer</h2>
+        <ul className="mt-12 border-t">
+          {services.map((s, i) => (
+            <li key={s.title} data-reveal>
+              <a href="#contact" className="group grid gap-2 border-b py-6 transition-all duration-300 hover:bg-card hover:px-4 sm:grid-cols-[4rem_1fr_1.4fr_auto] sm:items-center sm:gap-6">
+                <span className="label">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="text-2xl font-semibold group-hover:text-primary">{s.title}</h3>
+                <p className="text-muted-foreground">{s.description}</p>
+                <span className="hidden text-2xl text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:block" aria-hidden>↗</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )
